@@ -5,7 +5,7 @@ image:
   tag: "37f35123fb29"
   pullPolicy: Always
 env:
-  simulatedErrorRate: "0.0"
+  simulatedErrorRate: "0.50"
 canary:
   enabled: true
   prometheusAddress: http://monitoring-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090
