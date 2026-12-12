@@ -1,8 +1,8 @@
 environment: prod
 replicaCount: 2
 image:
-  repository: azdevops/catalog-service
-  tag: "initial"
+  repository: tfsazdev/catalog-service
+  tag: "37f35123fb29"
   pullPolicy: Always
 env:
   simulatedErrorRate: "0.0"
