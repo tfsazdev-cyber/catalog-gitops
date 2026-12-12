@@ -1,0 +1,14 @@
+environment: prod
+replicaCount: 2
+image:
+  repository: azdevops/catalog-service
+  tag: "initial"
+  pullPolicy: Always
+env:
+  simulatedErrorRate: "0.0"
+canary:
+  enabled: true
+  prometheusAddress: http://monitoring-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090
+  maxErrorRate: 0.02
+ingress:
+  host: catalog.balla.world

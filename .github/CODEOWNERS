@@ -1,0 +1,2 @@
+# Staging auto-merges without lead approval; Production requires Tech Lead review
+charts/catalog-service/values-prod.yaml @tfsazdev-cyber

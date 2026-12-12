@@ -1,0 +1,62 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: catalog-service
+spec:
+  replicas: {{ .Values.replicaCount }}
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app: catalog-service
+  template:
+    metadata:
+      labels:
+        app: catalog-service
+    spec:
+      containers:
+        - name: catalog-service
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - containerPort: 8000
+          env:
+            - name: APP_VERSION
+              value: "{{ .Values.image.tag }}"
+            - name: ENVIRONMENT
+              value: "{{ .Values.environment }}"
+            - name: SIMULATED_ERROR_RATE
+              value: "{{ .Values.env.simulatedErrorRate }}"
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+  strategy:
+    canary:
+      canaryService: catalog-service-canary
+      stableService: catalog-service-stable
+      trafficRouting:
+        nginx:
+          stableIngress: catalog-service-ingress
+      {{- if .Values.canary.enabled }}
+      analysis:
+        templates:
+          - templateName: catalog-error-rate-check
+        startingStep: 1
+      steps:
+        - setWeight: 10
+        - pause: { duration: 1m }
+        - setWeight: 50
+        - pause: { duration: 1m }
+      {{- else }}
+      steps:
+        - setWeight: 100
+      {{- end }}

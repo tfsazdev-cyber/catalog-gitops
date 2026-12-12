@@ -1,0 +1,19 @@
+{{- if .Values.canary.enabled }}
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: catalog-error-rate-check
+spec:
+  metrics:
+    - name: http-5xx-error-rate
+      interval: 30s
+      successCondition: result[0] <= {{ .Values.canary.maxErrorRate }}
+      failureLimit: 2
+      provider:
+        prometheus:
+          address: {{ .Values.canary.prometheusAddress }}
+          query: |
+            sum(rate(catalog_http_requests_total{status=~"5.."}[2m]))
+            /
+            (sum(rate(catalog_http_requests_total[2m])) > 0) or vector(0)
+{{- end }}

@@ -1,0 +1,41 @@
+name: Open Production Promotion PR (Build Once, Deploy Many)
+on:
+  push:
+    branches: [main]
+    paths:
+      - "charts/catalog-service/values-staging.yaml"
+
+jobs:
+  promote-prod:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITOPS_PAT }}
+
+      - name: Extract Verified Image Repo & Immutable SHA Tag from Staging
+        id: img
+        run: |
+          REPO=$(awk '/repository:/ {print $2}' charts/catalog-service/values-staging.yaml)
+          TAG=$(awk '/tag:/ {gsub(/"/, "", $2); print $2}' charts/catalog-service/values-staging.yaml)
+          echo "repo=$REPO" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Open Production Promotion PR (Requires CODEOWNERS Approval)
+        env:
+          GH_TOKEN: ${{ secrets.GITOPS_PAT }}
+          REPO: ${{ steps.img.outputs.repo }}
+          TAG: ${{ steps.img.outputs.tag }}
+        run: |
+          git config user.name "ci-release-bot"
+          git config user.email "bot@balla.world"
+          BRANCH="promote/prod-${TAG}"
+          git checkout -b "$BRANCH"
+          sed -i "s|repository:.*|repository: ${REPO}|" charts/catalog-service/values-prod.yaml
+          sed -i "s|tag:.*|tag: \"${TAG}\"|" charts/catalog-service/values-prod.yaml
+          git add charts/catalog-service/values-prod.yaml
+          git commit -m "chore(prod): promote verified catalog-service:${TAG}"
+          git push origin "$BRANCH"
+          gh pr create --base main --head "$BRANCH" \
+            --title "Promote catalog-service:${TAG} to Production (Canary 10% -> 100%)" \
+            --body "Promotes exact image tag \`${TAG}\` verified in staging. Requires Tech Lead approval per CODEOWNERS."

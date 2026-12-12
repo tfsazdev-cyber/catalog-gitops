@@ -1,0 +1,12 @@
+environment: staging
+replicaCount: 1
+image:
+  repository: azdevops/catalog-service
+  tag: "initial"
+  pullPolicy: Always
+env:
+  simulatedErrorRate: "0.0"
+canary:
+  enabled: false
+ingress:
+  host: staging-catalog.balla.world
