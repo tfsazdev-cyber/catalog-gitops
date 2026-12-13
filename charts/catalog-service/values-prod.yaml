@@ -2,7 +2,7 @@ environment: prod
 replicaCount: 2
 image:
   repository: tfsazdev/catalog-service
-  tag: "df660313fa52"
+  tag: "b7aed47c5a0e"
   pullPolicy: Always
 env:
   simulatedErrorRate: "0.0"
