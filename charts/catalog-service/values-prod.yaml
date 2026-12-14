@@ -12,3 +12,7 @@ canary:
   maxErrorRate: 0.02
 ingress:
   host: catalog.balla.world
+
+extraEnv:
+  OLLAMA_URL: "http://host.minikube.internal:11434"
+  OLLAMA_MODEL: "llama3.2:1b"

@@ -10,3 +10,7 @@ canary:
   enabled: false
 ingress:
   host: staging-catalog.balla.world
+
+extraEnv:
+  OLLAMA_URL: "http://host.minikube.internal:11434"
+  OLLAMA_MODEL: "llama3.2:1b"
