@@ -2,7 +2,7 @@ environment: staging
 replicaCount: 1
 image:
   repository: tfsazdev/catalog-service
-  tag: "14b40275d5ba"
+  tag: "95b73c772dba"
   pullPolicy: Always
 env:
   simulatedErrorRate: "0.0"
